@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Memórias do Nosso Amor 💕</title>
+  <style>
+    body {
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      background: #fffafc;
+      margin: 0;
+      padding: 0;
+      color: #444;
+    }
+    header {
+      background: linear-gradient(135deg, #ffcce7, #cce5ff, #e5ccff);
+      padding: 20px;
+      text-align: center;
+      color: #444;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 2em;
+    }
+    nav {
+      display: flex;
+      justify-content: center;
+      background: #ffe6f2;
+      padding: 10px;
+      gap: 15px;
+    }
+    nav button {
+      background: #ffd6e8;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    nav button:hover {
+      background: #ffbfd9;
+    }
+    .content {
+      display: none;
+      padding: 20px;
+    }
+    .active {
+      display: block;
+    }
+    .contador {
+      font-size: 2em;
+      text-align: center;
+      margin-top: 20px;
+      background: #fff0f6;
+      padding: 20px;
+      border-radius: 15px;
+    }
+    input, textarea, select {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+    }
+    button.salvar {
+      background: #cce5ff;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button.salvar:hover {
+      background: #99ccff;
+    }
+    .memoria {
+      background: #fff0f6;
+      border: 1px solid #ffcce7;
+      border-radius: 15px;
+      padding: 15px;
+      margin: 15px 0;
+    }
+    .memoria img {
+      max-width: 100%;
+      border-radius: 10px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>💖 Nossas Memórias 💖</h1>
+  </header>
+
+  <nav>
+    <button onclick="mostrar('inicio')">Início</button>
+    <button onclick="mostrar('registrar')">Registrar Memória</button>
+    <button onclick="mostrar('memorias')">Memórias</button>
+  </nav>
+
+  <div id="inicio" class="content active">
+    <h2>Bem-vindos ao nosso cantinho especial ✨</h2>
+    <div class="contador">
+      <span id="dias">0</span> dias juntos 💕
+    </div>
+  </div>
+
+  <div id="registrar" class="content">
+    <h2>Registrar Memória 📖</h2>
+    <input type="text" id="titulo" placeholder="Título da memória">
+    <textarea id="texto" rows="5" placeholder="Escreva aqui sua memória..."></textarea>
+    <input type="date" id="data">
+    <input type="file" id="foto" accept="image/*">
+    <button class="salvar" onclick="salvarMemoria()">Salvar Memória</button>
+  </div>
+
+  <div id="memorias" class="content">
+    <h2>📸 Nossas Memórias</h2>
+    <div id="listaMemorias"></div>
+  </div>
+
+  <script>
+    // Alternar abas
+    function mostrar(id) {
+      document.querySelectorAll('.content').forEach(div => div.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    // Contador de dias juntos
+    const dataInicio = new Date("2023-05-01"); // <-- coloque aqui a data que começaram a namorar
+    function atualizarDias() {
+      const hoje = new Date();
+      const diferenca = hoje - dataInicio;
+      const dias = Math.floor(diferenca / (1000 * 60 * 60 * 24));
+      document.getElementById("dias").textContent = dias;
+    }
+    atualizarDias();
+
+    // Salvar memória
+    function salvarMemoria() {
+      const titulo = document.getElementById("titulo").value;
+      const texto = document.getElementById("texto").value;
+      const data = document.getElementById("data").value;
+      const fotoInput = document.getElementById("foto");
+
+      if (!titulo || !texto || !data) {
+        alert("Preencha todos os campos (exceto foto, que é opcional)!");
+        return;
+      }
+
+      let memoria = { titulo, texto, data, foto: "" };
+
+      if (fotoInput.files && fotoInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          memoria.foto = e.target.result;
+          salvarLocal(memoria);
+        }
+        reader.readAsDataURL(fotoInput.files[0]);
+      } else {
+        salvarLocal(memoria);
+      }
+    }
+
+    // Salvar no localStorage
+    function salvarLocal(memoria) {
+      let memorias = JSON.parse(localStorage.getItem("memorias")) || [];
+      memorias.push(memoria);
+      localStorage.setItem("memorias", JSON.stringify(memorias));
+      carregarMemorias();
+      alert("Memória salva com sucesso! 💖");
+      document.getElementById("titulo").value = "";
+      document.getElementById("texto").value = "";
+      document.getElementById("data").value = "";
+      document.getElementById("foto").value = "";
+    }
+
+    // Carregar memórias
+    function carregarMemorias() {
+      let memorias = JSON.parse(localStorage.getItem("memorias")) || [];
+      const lista = document.getElementById("listaMemorias");
+      lista.innerHTML = "";
+      memorias.forEach(memoria => {
+        const div = document.createElement("div");
+        div.classList.add("memoria");
+        div.innerHTML = `<h3>${memoria.titulo}</h3>
+                         <small>${memoria.data}</small>
+                         <p>${memoria.texto}</p>`;
+        if (memoria.foto) {
+          const img = document.createElement("img");
+          img.src = memoria.foto;
+          div.appendChild(img);
+        }
+        lista.appendChild(div);
+      });
+    }
+    carregarMemorias();
+  </script>
+
+</body>
+</html>
